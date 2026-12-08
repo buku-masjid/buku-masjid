@@ -6,11 +6,12 @@ use App\Models\Book;
 use App\Transaction;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Fakes\FakeMpdfWrapper;
 use Tests\TestCase;
+use Tests\Traits\AssertsReportTitles;
 
 class AllTimeReportTitleTest extends TestCase
 {
+    use AssertsReportTitles;
     use RefreshDatabase;
 
     private $dateRangeQuery = ['start_date' => '2026-01-05', 'end_date' => '2026-11-15'];
@@ -89,7 +90,7 @@ class AllTimeReportTitleTest extends TestCase
     /** @test */
     public function the_all_time_reports_fall_back_to_the_first_transaction_date_until_today()
     {
-        $this->visitRoute('reports.finance.summary');
+        $this->visitRoute('reports.finance.summary', ['year' => '2026', 'month' => '11']);
 
         $this->assertHeadingContains('Keseluruhan Periode 05 Jan - 18 Nov 2026');
         $this->assertPageTitleContains('Keseluruhan Periode 05 Jan - 18 Nov 2026');
@@ -117,47 +118,5 @@ class AllTimeReportTitleTest extends TestCase
         $this->visitRoute('reports.finance.detailed', $this->dateRangeQuery);
         $this->assertHeadingContains('Kas Rincian '.$this->expectedPeriodText);
         $this->assertPageTitleContains('Kas Rincian '.$this->expectedPeriodText);
-    }
-
-    private function assertHeadingContains(string $expectedText): void
-    {
-        $this->seeInElement('h1.page-title', $expectedText);
-    }
-
-    private function assertPageTitleContains(string $expectedText): void
-    {
-        $this->assertStringContainsString($expectedText, $this->extractTitle($this->normalizeWhitespace($this->response->getContent())), 'The page title should show the report period.');
-    }
-
-    private function assertPdfContains(string $routeName, string $expectedText): void
-    {
-        $fakeWrapper = new FakeMpdfWrapper;
-        $this->app->instance('mpdf.wrapper', $fakeWrapper);
-
-        $this->get(route($routeName, $this->dateRangeQuery));
-
-        $html = $this->normalizeWhitespace($fakeWrapper->renderedHtml);
-
-        $this->assertStringContainsString($expectedText, $this->extractHeading($html), 'The PDF heading should show the report period.');
-        $this->assertStringContainsString($expectedText, $this->extractTitle($html), 'The PDF title should show the report period.');
-    }
-
-    private function extractHeading(string $html): string
-    {
-        preg_match('/<h2 class="text-center strong">(.*?)<\/h2>/s', $html, $matches);
-
-        return $matches[1] ?? '';
-    }
-
-    private function extractTitle(string $html): string
-    {
-        preg_match('/<title>(.*?)<\/title>/s', $html, $matches);
-
-        return $matches[1] ?? '';
-    }
-
-    private function normalizeWhitespace(string $content): string
-    {
-        return preg_replace('/\s+/', ' ', $content);
     }
 }
