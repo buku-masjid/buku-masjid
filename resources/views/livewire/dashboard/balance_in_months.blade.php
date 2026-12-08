@@ -22,18 +22,19 @@
             </thead>
             <tbody>
                 @php
+                    $no = 1;
                     $runningBalance = $startingBalance;
                 @endphp
-                @foreach ($balanceInMonthsSummary as $monthNumber => $balanceSummary)
+                @foreach ($balanceInMonthsSummary as $yearMonth => $balanceSummary)
                     <tr>
-                        <td class="text-center">{{ $monthNumber }}</td>
+                        <td class="text-center">{{ $no++ }}</td>
                         <td>
                             @if ($isForPrint)
                                 {{ $balanceSummary['month_name'] }}
                             @else
                                 {{ link_to_route('reports.finance.dashboard', $balanceSummary['month_name'], [
-                                    'month' => $monthNumber,
-                                    'year' => $year,
+                                    'start_date' => $balanceSummary['start_date'],
+                                    'end_date' => $balanceSummary['end_date'],
                                 ]) }}
                             @endif
                         </td>

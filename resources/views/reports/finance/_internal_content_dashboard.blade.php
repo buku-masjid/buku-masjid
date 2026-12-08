@@ -4,8 +4,6 @@
         <div class="table-responsive">
             @livewire('dashboard.balance-'.Illuminate\Support\Str::slug($book->report_periode_code), [
                 'book' => $book,
-                'year' => $year,
-                'selectedMonth' => $month,
                 'startDate' => $startDate,
                 'endDate' => $endDate,
                 'isForPrint' => $isForPrint ?? false,

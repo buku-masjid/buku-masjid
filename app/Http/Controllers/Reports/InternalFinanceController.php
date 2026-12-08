@@ -13,45 +13,42 @@ class InternalFinanceController extends FinanceController
 {
     public function dashboard(Request $request)
     {
-        $year = (int) $request->get('year', now()->format('Y'));
-        $month = $request->get('month', now()->format('m'));
-        $months = collect(get_months())->prepend(__('time.all_months'), '00');
-        if (!$months->keys()->contains($month)) {
-            $month = '00';
-        }
         $book = auth()->activeBook();
         $reportPeriode = $book->report_periode_code;
-        $startDate = $this->getStartDate($request);
-        $endDate = $this->getEndDate($request);
+        $startDate = $this->getDashboardStartDate($request);
+        $endDate = $this->getDashboardEndDate($request);
 
         return view('reports.finance.'.$reportPeriode.'.dashboard', compact(
-            'year', 'months', 'month', 'book', 'startDate', 'endDate'
+            'book', 'startDate', 'endDate'
         ));
     }
 
     public function dashboardPdf(Request $request)
     {
-        $year = (int) $request->get('year', now()->format('Y'));
-        $month = $request->get('month', now()->format('m'));
-        $months = collect(get_months())->prepend(__('time.all_months'), '00');
-        if (!$months->keys()->contains($month)) {
-            $month = '00';
-        }
         $book = auth()->activeBook();
         $reportPeriode = $book->report_periode_code;
-        $startDate = $this->getStartDate($request);
-        $endDate = $this->getEndDate($request);
+        $startDate = $this->getDashboardStartDate($request);
+        $endDate = $this->getDashboardEndDate($request);
         $showLetterhead = $this->showLetterhead();
 
         $passedVariables = compact(
-            'year', 'months', 'month', 'book', 'startDate', 'endDate', 'showLetterhead'
+            'book', 'startDate', 'endDate', 'showLetterhead'
         );
 
-        // return view('reports.finance.'.$reportPeriode.'.dashboard_pdf', $passedVariables);
         $paperFormat = $this->resolveReportPaperFormat($request);
         $pdf = \PDF::loadView('reports.finance.'.$reportPeriode.'.dashboard_pdf', $passedVariables, [], ['format' => $paperFormat]);
 
         return $pdf->stream(__('dashboard.dashboard').'.pdf');
+    }
+
+    private function getDashboardStartDate(Request $request): Carbon
+    {
+        return parse_date_input($request->get('start_date')) ?? now()->startOfYear();
+    }
+
+    private function getDashboardEndDate(Request $request): Carbon
+    {
+        return parse_date_input($request->get('end_date')) ?? now()->endOfMonth();
     }
 
     public function summary(Request $request)
