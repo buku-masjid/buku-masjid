@@ -2,7 +2,7 @@
     <div class="card-body p-3">
         <div class="text-body-secondary mb-2 text-center">{{ __('transaction.balance') }}</div>
         <div class="table-responsive">
-            @livewire('dashboard.balance-'.Illuminate\Support\Str::slug($book->report_periode_code), [
+            @livewire('dashboard.balance-'.Illuminate\Support\Str::slug($reportPeriode), [
                 'book' => $book,
                 'startDate' => $startDate,
                 'endDate' => $endDate,

@@ -54,7 +54,7 @@
                 {{ link_to_route('reports.finance.categorized', __('app.reset'), [], ['class' => 'btn']) }}
                 @include('reports.finance._export_pdf_split_button', [
                 'pdfRoute' => 'reports.finance.categorized_pdf',
-                'pdfParams' => ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d'), 'bank_account_id' => request('bank_account_id')],
+                'pdfParams' => ['start_date' => $startDate->format('Y-m-d'), 'end_date' => $endDate->format('Y-m-d'), 'bank_account_id' => request('bank_account_id'), 'report_periode_code' => $reportPeriode],
             ])
             </div>
             <div class="col-auto">

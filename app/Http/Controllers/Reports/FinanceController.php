@@ -10,6 +10,17 @@ use Illuminate\Http\Request;
 
 class FinanceController extends Controller
 {
+    protected function resolveReportPeriodeCode(Request $request): string
+    {
+        $requestedPeriode = $request->get('report_periode_code');
+
+        if (in_array($requestedPeriode, Book::getConstants('REPORT_PERIODE'), true)) {
+            return $requestedPeriode;
+        }
+
+        return auth()->activeBook()->report_periode_code;
+    }
+
     protected function resolveReportPaperFormat(Request $request): string
     {
         $requestedFormat = $request->get('paper_format');
@@ -27,7 +38,9 @@ class FinanceController extends Controller
             return false;
         }
 
-        if ($book->report_periode_code == Book::REPORT_PERIODE_IN_MONTHS) {
+        $reportPeriodeCode = $this->resolveReportPeriodeCode($request);
+
+        if ($reportPeriodeCode == Book::REPORT_PERIODE_IN_MONTHS) {
             $startDate = $this->getStartDate($request)->format('Y-m-d');
             $endDate = $this->getEndDate($request)->format('Y-m-d');
             $expextedStartDate = Carbon::now()->startOfMonth()->format('Y-m-d');
@@ -36,7 +49,7 @@ class FinanceController extends Controller
             return $expextedStartDate == $startDate && $expextedEndDate == $endDate;
         }
 
-        if ($book->report_periode_code == Book::REPORT_PERIODE_IN_WEEKS) {
+        if ($reportPeriodeCode == Book::REPORT_PERIODE_IN_WEEKS) {
             $startDate = $this->getStartDate($request)->format('Y-m-d');
             $endDate = $this->getEndDate($request)->format('Y-m-d');
             $startDayInteger = constant('\Carbon\Carbon::'.strtoupper($book->start_week_day_code));
@@ -47,7 +60,7 @@ class FinanceController extends Controller
             return $expextedStartDate == $startDate && $expextedEndDate == $endDate;
         }
 
-        if ($book->report_periode_code == Book::REPORT_PERIODE_ALL_TIME) {
+        if ($reportPeriodeCode == Book::REPORT_PERIODE_ALL_TIME) {
             return true;
         }
 
@@ -57,7 +70,8 @@ class FinanceController extends Controller
     protected function getStartDate(Request $request): Carbon
     {
         $book = auth()->activeBook();
-        if (in_array($book->report_periode_code, ['all_time'])) {
+        $reportPeriodeCode = $this->resolveReportPeriodeCode($request);
+        if (in_array($reportPeriodeCode, ['all_time'])) {
             if ($startDate = parse_date_input($request->get('start_date'))) {
                 return $startDate;
             } else {
@@ -69,7 +83,7 @@ class FinanceController extends Controller
                 return Carbon::parse($firstTransaction->date);
             }
         }
-        if (in_array($book->report_periode_code, ['in_weeks'])) {
+        if (in_array($reportPeriodeCode, ['in_weeks'])) {
             if ($startDate = parse_date_input($request->get('start_date'))) {
                 return $startDate;
             } else {
@@ -101,7 +115,8 @@ class FinanceController extends Controller
     protected function getEndDate(Request $request): Carbon
     {
         $book = auth()->activeBook();
-        if (in_array($book->report_periode_code, ['in_weeks'])) {
+        $reportPeriodeCode = $this->resolveReportPeriodeCode($request);
+        if (in_array($reportPeriodeCode, ['in_weeks'])) {
             if ($endDate = parse_date_input($request->get('end_date'))) {
                 return $endDate;
             } else {

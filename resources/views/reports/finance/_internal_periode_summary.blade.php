@@ -1,7 +1,7 @@
 @php
     $currentMonthIncome = $groupedTransactions->has(1) ? $groupedTransactions[1]->sum('amount') : 0;
     $budgetDiff = auth()->activeBook()->budget - ($lastMonthBalance + $currentMonthIncome);
-    $reportPeriodeCode = auth()->activeBook()->report_periode_code;
+    $reportPeriodeCode = $reportPeriode;
 @endphp
 <div class="card table-responsive">
     <table class="table table-sm table-bordered mb-0">

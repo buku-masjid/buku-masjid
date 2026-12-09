@@ -53,7 +53,7 @@
                 {{ link_to_route('reports.finance.summary', __('report.this_month'), [], ['class' => 'btn']) }}
                 @include('reports.finance._export_pdf_split_button', [
                 'pdfRoute' => 'reports.finance.summary_pdf',
-                'pdfParams' => ['year' => $startDate->format('Y'), 'month' => request('month', $startDate->format('m')), 'bank_account_id' => request('bank_account_id')],
+                'pdfParams' => ['year' => $startDate->format('Y'), 'month' => request('month', $startDate->format('m')), 'bank_account_id' => request('bank_account_id'), 'report_periode_code' => $reportPeriode],
             ])
             </div>
             @if (request('month') != '00')
