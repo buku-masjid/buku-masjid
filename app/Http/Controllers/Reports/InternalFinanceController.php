@@ -13,45 +13,42 @@ class InternalFinanceController extends FinanceController
 {
     public function dashboard(Request $request)
     {
-        $year = (int) $request->get('year', now()->format('Y'));
-        $month = $request->get('month', now()->format('m'));
-        $months = collect(get_months())->prepend(__('time.all_months'), '00');
-        if (!$months->keys()->contains($month)) {
-            $month = '00';
-        }
         $book = auth()->activeBook();
-        $reportPeriode = $book->report_periode_code;
-        $startDate = $this->getStartDate($request);
-        $endDate = $this->getEndDate($request);
+        $reportPeriode = $this->resolveReportPeriodeCode($request);
+        $startDate = $this->getDashboardStartDate($request);
+        $endDate = $this->getDashboardEndDate($request);
 
         return view('reports.finance.'.$reportPeriode.'.dashboard', compact(
-            'year', 'months', 'month', 'book', 'startDate', 'endDate'
+            'book', 'startDate', 'endDate', 'reportPeriode'
         ));
     }
 
     public function dashboardPdf(Request $request)
     {
-        $year = (int) $request->get('year', now()->format('Y'));
-        $month = $request->get('month', now()->format('m'));
-        $months = collect(get_months())->prepend(__('time.all_months'), '00');
-        if (!$months->keys()->contains($month)) {
-            $month = '00';
-        }
         $book = auth()->activeBook();
-        $reportPeriode = $book->report_periode_code;
-        $startDate = $this->getStartDate($request);
-        $endDate = $this->getEndDate($request);
+        $reportPeriode = $this->resolveReportPeriodeCode($request);
+        $startDate = $this->getDashboardStartDate($request);
+        $endDate = $this->getDashboardEndDate($request);
         $showLetterhead = $this->showLetterhead();
 
         $passedVariables = compact(
-            'year', 'months', 'month', 'book', 'startDate', 'endDate', 'showLetterhead'
+            'book', 'startDate', 'endDate', 'showLetterhead', 'reportPeriode'
         );
 
-        // return view('reports.finance.'.$reportPeriode.'.dashboard_pdf', $passedVariables);
         $paperFormat = $this->resolveReportPaperFormat($request);
         $pdf = \PDF::loadView('reports.finance.'.$reportPeriode.'.dashboard_pdf', $passedVariables, [], ['format' => $paperFormat]);
 
         return $pdf->stream(__('dashboard.dashboard').'.pdf');
+    }
+
+    private function getDashboardStartDate(Request $request): Carbon
+    {
+        return parse_date_input($request->get('start_date')) ?? now()->startOfYear();
+    }
+
+    private function getDashboardEndDate(Request $request): Carbon
+    {
+        return parse_date_input($request->get('end_date')) ?? now()->endOfMonth();
     }
 
     public function summary(Request $request)
@@ -71,7 +68,7 @@ class InternalFinanceController extends FinanceController
         $lastBankAccountBalanceOfTheMonth = $this->getLastBankAccountBalance($currentMonthEndDate);
         $lastMonthBalance = auth()->activeBook()->getBalance($lastMonthDate->format('Y-m-d'));
 
-        $reportPeriode = $book->report_periode_code;
+        $reportPeriode = $this->resolveReportPeriodeCode($request);
         $showBudgetSummary = $this->determineBudgetSummaryVisibility($request, $book);
         $bankAccounts = BankAccount::where('is_active', BankAccount::STATUS_ACTIVE)->get()->pluck('name_number_and_account', 'id')
             ->prepend(__('transaction.cash'), 'null');
@@ -101,7 +98,7 @@ class InternalFinanceController extends FinanceController
         $lastMonthBalance = auth()->activeBook()->getBalance($lastMonthDate->format('Y-m-d'));
         $showLetterhead = $this->showLetterhead();
 
-        $reportPeriode = $book->report_periode_code;
+        $reportPeriode = $this->resolveReportPeriodeCode($request);
         $showBudgetSummary = $this->determineBudgetSummaryVisibility($request, $book);
 
         $passedVariables = compact(
@@ -128,7 +125,7 @@ class InternalFinanceController extends FinanceController
         $spendingCategories = isset($groupedTransactions[0]) ? $groupedTransactions[0]->pluck('category')->unique()->filter() : collect([]);
         $currentMonthEndDate = $endDate->clone();
 
-        $reportPeriode = $book->report_periode_code;
+        $reportPeriode = $this->resolveReportPeriodeCode($request);
         $bankAccounts = BankAccount::where('is_active', BankAccount::STATUS_ACTIVE)->get()->pluck('name_number_and_account', 'id')
             ->prepend(__('transaction.cash'), 'null');
 
@@ -151,7 +148,7 @@ class InternalFinanceController extends FinanceController
 
         $showLetterhead = $this->showLetterhead();
 
-        $reportPeriode = $book->report_periode_code;
+        $reportPeriode = $this->resolveReportPeriodeCode($request);
         $passedVariables = compact(
             'startDate', 'endDate', 'currentMonthEndDate',
             'groupedTransactions', 'incomeCategories', 'spendingCategories',
@@ -177,7 +174,7 @@ class InternalFinanceController extends FinanceController
             $startDate->format('Y-m-d'), $endDate->format('Y-m-d'), $book->start_week_day_code
         );
 
-        $reportPeriode = $book->report_periode_code;
+        $reportPeriode = $this->resolveReportPeriodeCode($request);
         $lastMonthDate = Carbon::parse($startDate)->subDay();
         $bankAccounts = BankAccount::where('is_active', BankAccount::STATUS_ACTIVE)->get()->pluck('name_number_and_account', 'id')
             ->prepend(__('transaction.cash'), 'null');
@@ -200,7 +197,7 @@ class InternalFinanceController extends FinanceController
             $startDate->format('Y-m-d'), $endDate->format('Y-m-d'), $book->start_week_day_code
         );
         $showLetterhead = $this->showLetterhead();
-        $reportPeriode = $book->report_periode_code;
+        $reportPeriode = $this->resolveReportPeriodeCode($request);
         $lastMonthDate = Carbon::parse($startDate)->subDay();
         $passedVariables = compact(
             'startDate', 'endDate', 'groupedTransactions', 'lastMonthDate', 'currentMonthEndDate', 'showLetterhead',

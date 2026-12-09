@@ -11,6 +11,7 @@
     <div class="page-subtitle"></div>
     <div class="page-options d-flex mb-3">
         {{ Form::open(['method' => 'get']) }}
+        {{ Form::hidden('report_periode_code', $reportPeriode) }}
         <div class="row g-2">
             <div class="col-auto">
                 {{ Form::label('date_range', __('report.view_date_range_label'), ['class' => 'form-label mt-2']) }}
@@ -26,7 +27,7 @@
                 {{ link_to_route('reports.finance.dashboard', __('app.reset'), [], ['class' => 'btn']) }}
                 @include('reports.finance._export_pdf_split_button', [
                 'pdfRoute' => 'reports.finance.dashboard_pdf',
-                'pdfParams' => request()->only(['start_date', 'end_date']),
+                'pdfParams' => request()->only(['start_date', 'end_date', 'report_periode_code']),
             ])
             </div>
             <div class="col-auto">
