@@ -17,15 +17,22 @@ class Controller extends BaseController
 
     protected function getYearMonth()
     {
-        $date = request('date');
         $year = request('year', date('Y'));
         $month = request('month', date('m'));
+
+        if (!preg_match('/^\d{4}$/', (string) $year) || !preg_match('/^\d{1,2}$/', (string) $month)) {
+            return date('Y-m');
+        }
+
+        $month = str_pad((string) $month, 2, '0', STR_PAD_LEFT);
         $yearMonth = $year.'-'.$month;
 
         $explodedYearMonth = explode('-', $yearMonth);
 
-        if (count($explodedYearMonth) == 2 && checkdate($explodedYearMonth[1], '01', $explodedYearMonth[0])) {
-            if (checkdate($explodedYearMonth[1], $date, $explodedYearMonth[0])) {
+        if (count($explodedYearMonth) == 2 && checkdate((int) $explodedYearMonth[1], 1, (int) $explodedYearMonth[0])) {
+            $date = request('date');
+
+            if (preg_match('/^\d{1,2}$/', (string) $date) && checkdate((int) $explodedYearMonth[1], (int) $date, (int) $explodedYearMonth[0])) {
                 return $explodedYearMonth[0].'-'.$explodedYearMonth[1].'-'.$date;
             }
 
@@ -37,52 +44,20 @@ class Controller extends BaseController
 
     protected function getTansactions($yearMonth)
     {
-        $categoryId = request('category_id');
-        $bookId = request('book_id');
-        $bankAccountId = request('bank_account_id');
-
-        $transactionQuery = Transaction::query();
-        $transactionQuery->where('date', 'like', $yearMonth.'%');
-        $transactionQuery->where('description', 'like', '%'.request('query').'%');
-
-        $transactionQuery->when($categoryId, function ($queryBuilder, $categoryId) {
-            if ($categoryId == 'null') {
-                $queryBuilder->whereNull('category_id');
-            } else {
-                $queryBuilder->where('category_id', $categoryId);
-            }
-        });
-
-        $transactionQuery->when($bookId, function ($queryBuilder, $bookId) {
-            if ($bookId == 'null') {
-                $queryBuilder->whereNull('book_id');
-            } else {
-                $queryBuilder->where('book_id', $bookId);
-            }
-        });
-
-        $transactionQuery->when($bankAccountId, function ($queryBuilder, $bankAccountId) {
-            if ($bankAccountId == 'null') {
-                $queryBuilder->whereNull('bank_account_id');
-            } else {
-                $queryBuilder->where('bank_account_id', $bankAccountId);
-            }
-        });
-
-        return $transactionQuery->orderBy('date', 'desc')->orderBy('created_at', 'desc')
+        return $this->getTransactionsQuery()->where('date', 'like', $yearMonth.'%')
+            ->orderBy('date', 'desc')->orderBy('created_at', 'desc')
             ->with('category', 'bankAccount', 'book')
             ->withCount('files')
             ->get();
     }
 
-    protected function getTansactionsByDateRange(string $startDate, string $endDate)
+    protected function getTransactionsQuery()
     {
         $categoryId = request('category_id');
         $bookId = request('book_id');
         $bankAccountId = request('bank_account_id');
 
         $transactionQuery = Transaction::query();
-        $transactionQuery->whereBetween('date', [$startDate, $endDate]);
         $transactionQuery->where('description', 'like', '%'.request('query').'%');
 
         $transactionQuery->when($categoryId, function ($queryBuilder, $categoryId) {
@@ -109,7 +84,13 @@ class Controller extends BaseController
             }
         });
 
-        return $transactionQuery->orderBy('date', 'asc')->with('category', 'book', 'files')->get();
+        return $transactionQuery;
+    }
+
+    protected function getTansactionsByDateRange(string $startDate, string $endDate)
+    {
+        return $this->getTransactionsQuery()->whereBetween('date', [$startDate, $endDate])
+            ->orderBy('date', 'asc')->with('category', 'book', 'files')->get();
     }
 
     protected function getIncomeTotal($transactions)
