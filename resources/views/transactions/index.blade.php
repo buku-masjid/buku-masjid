@@ -3,9 +3,14 @@
 @section('title', __('transaction.list'))
 
 @section('content')
-<div class="page-header">
-    <h1 class="page-title"><div class="d-none d-sm-inline">{{ __('transaction.list') }}</div> {{ get_months()[$month] }} {{ $year }}</h1>
-    <div class="page-subtitle">{{ __('app.total') }} : {{ $transactions->count() }} {{ __('transaction.transaction') }}</div>
+<div class="page-header border-bottom border-gray pb-4 mb-0">
+    <div>
+        <h1 class="page-title">{{ auth()->activeBook()->name }}</h1>
+        <small class="text-muted d-block">
+            {{ config('money.currency_code') }} {{ format_number(auth()->activeBook()->getBalance(date('Y-m-d'))) }}
+        </small>
+    </div>
+    <?php /*<div class="page-subtitle">{{ __('app.total') }} : {{ $transactions->count() }} {{ __('transaction.transaction') }}</div> */ ?>
     <div class="page-options d-flex">
         {{ link_to_route('transaction_search.index', __('app.search'), [], ['class' => 'btn btn-secondary mr-2']) }}
         @can('create', new App\Transaction)
@@ -16,7 +21,9 @@
         @endcan
     </div>
 </div>
-
+<div class="py-3">
+    Transaksi : {{ get_months()[$month] }} {{ $year }} <span class="">{{ $transactions->count() }} {{ __('transaction.transaction') }}</span>
+</div>
 <div class="row">
     <div class="col-md-12">
         @include('transactions.partials.stats')
