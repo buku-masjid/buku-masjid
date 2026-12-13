@@ -16,3 +16,11 @@ yarn-error.log
 .phpunit.result.cache
 .phpunit.cache/
 .yarnrc.yml
+docs/superpowers/plans/2026-05-14-friday-modal-lifecycle-parity.md
+docs/superpowers/plans/2026-05-14-public-display-modal-persistence-and-internal-doc-ignore.md
+docs/superpowers/plans/2026-05-14-shalat-modal-corner-timer.md
+docs/superpowers/plans/2026-05-14-shalat-modal-review-countdown.md
+docs/superpowers/specs/2026-05-14-friday-modal-lifecycle-parity-design.md
+docs/superpowers/specs/2026-05-14-public-display-modal-persistence-design.md
+docs/superpowers/specs/2026-05-14-shalat-modal-corner-timer-design.md
+docs/superpowers/specs/2026-05-14-shalat-modal-review-countdown-design.md
