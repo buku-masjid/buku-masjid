@@ -1,6 +1,6 @@
 <div class="row justify-content-center">
     <div class="col-md-7">
-        <div class="card">
+        <div class="card mb-3">
             <div class="card-header">{{ __('book.detail') }}</div>
             <table class="table table-sm card-table">
                 <tbody>
@@ -18,6 +18,10 @@
                     <tr><td>{{ __('report.start_week_day') }}</td><td>{{ __('time.days.'.$book->start_week_day_code) }}</td></tr>
                     <tr><td>{{ __('report.has_pdf_page_number') }}</td><td>{{ $book->start_week_day_code == '0' ? __('app.no') : __('app.yes') }}</td></tr>
                     <tr>
+                        <td>{{ __('report.paper_format') }}</td>
+                        <td>{{ Setting::for($book)->get('report_paper_format', config('pdf.format')) }}</td>
+                    </tr>
+                    <tr>
                         <td>{{ __('book.income_partners') }}</td>
                         <td>
                             {{ Setting::for($book)->get('income_partner_codes') }}
@@ -33,16 +37,10 @@
                     </tr>
                 </tbody>
             </table>
-            <div class="card-footer">
-                @can('update', $book)
-                    {{ link_to_route('books.edit', __('book.edit'), [$book], ['class' => 'btn btn-warning text-dark', 'id' => 'edit-book-'.$book->id]) }}
-                @endcan
-                {{ link_to_route('books.index', __('book.back_to_index'), [], ['class' => 'btn btn-link']) }}
-            </div>
         </div>
     </div>
     <div class="col-md-5">
-        <div class="card">
+        <div class="card mb-3">
             <div class="card-header">{{ __('report.finance_summary') }}</div>
             <div class="page-options d-flex"></div>
             @livewire('books.financial-summary', ['bookId' => $book->id])

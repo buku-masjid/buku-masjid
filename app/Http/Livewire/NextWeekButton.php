@@ -12,6 +12,7 @@ class NextWeekButton extends Component
     public $endDate = null;
     public $buttonText = '';
     public $buttonClass = 'btn btn-secondary';
+    public $isDisabled = false;
 
     public function mount()
     {
@@ -20,8 +21,8 @@ class NextWeekButton extends Component
         $startDayInteger = constant('\Carbon\Carbon::'.strtoupper($book->start_week_day_code));
         $startDate = Carbon::now()->startOfWeek($startDayInteger)->addWeek()->format('Y-m-d');
 
-        if (request('start_date')) {
-            $startDate = Carbon::parse(request('start_date'))->addWeek()->format('Y-m-d');
+        if ($requestedStartDate = parse_date_input(request('start_date'))) {
+            $startDate = $requestedStartDate->addWeek()->format('Y-m-d');
         }
 
         $endDayInteger = constant('\Carbon\Carbon::'.strtoupper($book->start_week_day_code));
@@ -31,13 +32,21 @@ class NextWeekButton extends Component
             $endDate = Carbon::now()->endOfWeek($endDayInteger)->subDay()->addWeek()->format('Y-m-d');
         }
 
-        if (request('end_date')) {
-            $endDate = Carbon::parse(request('end_date'))->addWeek()->format('Y-m-d');
+        if ($requestedEndDate = parse_date_input(request('end_date'))) {
+            $endDate = $requestedEndDate->addWeek()->format('Y-m-d');
         }
 
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->buttonText = $this->buttonText ?: __('report.next_week');
+        $this->isDisabled = $this->isOutsideReportBounds(Carbon::parse($endDate));
+    }
+
+    private function isOutsideReportBounds(Carbon $targetDate): bool
+    {
+        [, $maxAllowedEnd] = get_report_date_bounds(auth()->activeBook());
+
+        return $targetDate->gt($maxAllowedEnd);
     }
 
     public function render()

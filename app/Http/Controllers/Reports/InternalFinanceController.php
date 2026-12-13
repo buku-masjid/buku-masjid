@@ -48,7 +48,8 @@ class InternalFinanceController extends FinanceController
         );
 
         // return view('reports.finance.'.$reportPeriode.'.dashboard_pdf', $passedVariables);
-        $pdf = \PDF::loadView('reports.finance.'.$reportPeriode.'.dashboard_pdf', $passedVariables);
+        $paperFormat = $this->resolveReportPaperFormat($request);
+        $pdf = \PDF::loadView('reports.finance.'.$reportPeriode.'.dashboard_pdf', $passedVariables, [], ['format' => $paperFormat]);
 
         return $pdf->stream(__('dashboard.dashboard').'.pdf');
     }
@@ -64,7 +65,7 @@ class InternalFinanceController extends FinanceController
         $spendingCategories = isset($groupedTransactions[0]) ? $groupedTransactions[0]->pluck('category')->unique()->filter() : collect([]);
         $lastMonthDate = $startDate->clone()->subDay();
         $currentMonthEndDate = $endDate->clone();
-        if ($startDate->format('Y-m') == Carbon::now()->format('Y-m')) {
+        if ($startDate->format('Y-m') == Carbon::now()->format('Y-m') && $startDate->format('Y-m-d') >= Carbon::now()->format('Y-m-d')) {
             $currentMonthEndDate = Carbon::now();
         }
         $lastBankAccountBalanceOfTheMonth = $this->getLastBankAccountBalance($currentMonthEndDate);
@@ -72,7 +73,7 @@ class InternalFinanceController extends FinanceController
 
         $reportPeriode = $book->report_periode_code;
         $showBudgetSummary = $this->determineBudgetSummaryVisibility($request, $book);
-        $bankAccounts = BankAccount::where('is_active', BankAccount::STATUS_ACTIVE)->pluck('name', 'id')
+        $bankAccounts = BankAccount::where('is_active', BankAccount::STATUS_ACTIVE)->get()->pluck('name_number_and_account', 'id')
             ->prepend(__('transaction.cash'), 'null');
 
         return view('reports.finance.'.$reportPeriode.'.summary', compact(
@@ -93,7 +94,7 @@ class InternalFinanceController extends FinanceController
         $spendingCategories = isset($groupedTransactions[0]) ? $groupedTransactions[0]->pluck('category')->unique()->filter() : collect([]);
         $lastMonthDate = $startDate->clone()->subDay();
         $currentMonthEndDate = $endDate->clone();
-        if ($startDate->format('Y-m') == Carbon::now()->format('Y-m')) {
+        if ($startDate->format('Y-m') == Carbon::now()->format('Y-m') && $startDate->format('Y-m-d') >= Carbon::now()->format('Y-m-d')) {
             $currentMonthEndDate = Carbon::now();
         }
         $lastBankAccountBalanceOfTheMonth = $this->getLastBankAccountBalance($currentMonthEndDate);
@@ -110,7 +111,8 @@ class InternalFinanceController extends FinanceController
         );
 
         // return view('reports.finance.'.$reportPeriode.'.summary_pdf', $passedVariables);
-        $pdf = \PDF::loadView('reports.finance.'.$reportPeriode.'.summary_pdf', $passedVariables);
+        $paperFormat = $this->resolveReportPaperFormat($request);
+        $pdf = \PDF::loadView('reports.finance.'.$reportPeriode.'.summary_pdf', $passedVariables, [], ['format' => $paperFormat]);
 
         return $pdf->stream(__('report.monthly', ['year_month' => $currentMonthEndDate->isoFormat('MMMM Y')]).'.pdf');
     }
@@ -127,7 +129,7 @@ class InternalFinanceController extends FinanceController
         $currentMonthEndDate = $endDate->clone();
 
         $reportPeriode = $book->report_periode_code;
-        $bankAccounts = BankAccount::where('is_active', BankAccount::STATUS_ACTIVE)->pluck('name', 'id')
+        $bankAccounts = BankAccount::where('is_active', BankAccount::STATUS_ACTIVE)->get()->pluck('name_number_and_account', 'id')
             ->prepend(__('transaction.cash'), 'null');
 
         return view('reports.finance.'.$reportPeriode.'.categorized', compact(
@@ -157,7 +159,8 @@ class InternalFinanceController extends FinanceController
         );
 
         // return view('reports.finance.'.$reportPeriode.'.categorized_pdf', $passedVariables);
-        $pdf = \PDF::loadView('reports.finance.'.$reportPeriode.'.categorized_pdf', $passedVariables);
+        $paperFormat = $this->resolveReportPaperFormat($request);
+        $pdf = \PDF::loadView('reports.finance.'.$reportPeriode.'.categorized_pdf', $passedVariables, [], ['format' => $paperFormat]);
 
         return $pdf->stream(__('report.categorized_transactions', ['year_month' => $currentMonthEndDate->isoFormat('MMMM Y')]).'.pdf');
     }
@@ -176,7 +179,7 @@ class InternalFinanceController extends FinanceController
 
         $reportPeriode = $book->report_periode_code;
         $lastMonthDate = Carbon::parse($startDate)->subDay();
-        $bankAccounts = BankAccount::where('is_active', BankAccount::STATUS_ACTIVE)->pluck('name', 'id')
+        $bankAccounts = BankAccount::where('is_active', BankAccount::STATUS_ACTIVE)->get()->pluck('name_number_and_account', 'id')
             ->prepend(__('transaction.cash'), 'null');
 
         return view('reports.finance.'.$reportPeriode.'.detailed', compact(
@@ -205,7 +208,8 @@ class InternalFinanceController extends FinanceController
         );
 
         // return view('reports.finance.'.$reportPeriode.'.detailed_pdf', $passedVariables);
-        $pdf = \PDF::loadView('reports.finance.'.$reportPeriode.'.detailed_pdf', $passedVariables);
+        $paperFormat = $this->resolveReportPaperFormat($request);
+        $pdf = \PDF::loadView('reports.finance.'.$reportPeriode.'.detailed_pdf', $passedVariables, [], ['format' => $paperFormat]);
 
         return $pdf->stream(__('report.weekly', ['year_month' => $currentMonthEndDate->isoFormat('MMMM Y')]).'.pdf');
     }

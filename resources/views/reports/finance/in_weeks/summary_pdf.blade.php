@@ -1,17 +1,21 @@
 @extends('layouts.print')
 
-@section('title', __('report.in_weeks'))
+@php
+    $reportTitleWithPeriod = get_report_title_with_period(
+        auth()->activeBook()->report_titles['finance_summary'] ?? __('report.in_weeks'),
+        $startDate->format('Y-m-d'),
+        $endDate->format('Y-m-d')
+    );
+@endphp
+
+@section('title', $reportTitleWithPeriod)
 
 @section('content')
 <htmlpageheader name="wpHeader">
     @include('reports.partials.letterhead')
 
     <h2 class="text-center strong">
-        @if (isset(auth()->activeBook()->report_titles['finance_summary']))
-            {{ auth()->activeBook()->report_titles['finance_summary'] }}
-        @else
-            {{ __('report.in_weeks') }}
-        @endif
+        @yield('title')
     </h2>
 </htmlpageheader>
 
@@ -29,7 +33,7 @@
 
 <htmlpagefooter name="wpFooter">
     @if (Setting::for(auth()->activeBook())->get('has_pdf_page_number') != '0')
-        <div class="text-right">{{ __('report.page') }} {PAGENO}/{nb}</div>
+        <div class="text-end">{{ __('report.page') }} {PAGENO}/{nb}</div>
     @endif
 </htmlpagefooter>
 @endsection

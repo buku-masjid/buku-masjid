@@ -9,12 +9,12 @@
     </div>
     @foreach ($groupedTransactions as $weekNumber => $transactionsByCategoryId)
         <div class="accordion-item card mb-2">
-            <div class="accordion-header">
-                <button class="accordion-button collapsed fs-2 bm-txt-primary" type="button" data-bs-toggle="collapse" data-bs-target="#week_number_{{ 1 + $weekNumber }}" aria-expanded="false">
-                    <span class="fw-bold">{{ __('time.week') }} {{ $weekNumber + 1 }}</span> &nbsp;&nbsp;<span class="text-dark fs-5">{{ $weekLabels[$weekNumber] }}</span>
+            <div class="accordion-header {{ $weekNumber == $groupedTransactions->keys()->first() ? 'border-bottom period-header-open' : '' }}">
+                <button class="accordion-button fs-2 bm-txt-primary {{ $weekNumber == $groupedTransactions->keys()->first() ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#week_number_{{ 1 + $weekNumber }}" aria-expanded="{{ $weekNumber == $groupedTransactions->keys()->first() ? 'true' : 'false' }}">
+                    {{ __('time.week') }} {{ $weekNumber + 1 }} &nbsp;<span class="text-dark fs-5">({{ $weekLabels[$weekNumber] }})</span>
                 </button>
             </div>
-            <div id="week_number_{{ 1 + $weekNumber }}" class="pe-lg-4 accordion-collapse collapse {{ $weekNumber == $groupedTransactions->keys()->first() ? 'show' : '' }}">
+            <div id="week_number_{{ 1 + $weekNumber }}" class="period-collapse pe-lg-4 accordion-collapse collapse {{ $weekNumber == $groupedTransactions->keys()->first() ? 'show' : '' }}">
                 <div class="accordion-body pt-0">
                     <div class="accordion accordion-flush transaction">
                         @foreach ($transactionsByCategoryId as $categoryId => $transactions)
@@ -78,3 +78,5 @@
         </div>
     @endforeach
 </div>
+
+@include('public_reports.finance._period_accordion_assets')

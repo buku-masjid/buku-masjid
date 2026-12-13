@@ -5,12 +5,12 @@
 @section('content-report')
 
 @if ($showBudgetSummary)
-    @include('reports.finance._internal_periode_summary')
+    @include('public_reports.finance._public_periode_summary')
 @endif
 
-<div>
-    <!-- <div class="table-responsive"> -->
-        @include('public_reports.finance._public_content_summary')
-    <!-- </div> -->
+@include('public_reports.finance._public_content_monthly')
+
+<div class="px-4 px-sm-0">
+    @include('public_reports.finance._footer_summary')
 </div>
 @endsection

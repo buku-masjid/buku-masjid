@@ -1,8 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<!-- Nav tabs -->
-<ul class="nav nav-tabs">
+<ul class="nav nav-bordered mb-4">
     <li class="nav-item">
         {!! link_to_route('profile.show', __('user.profile'), [], ['class' => 'nav-link'.(Request::segment(1) == 'profile' ? ' active' : '')]) !!}
     </li>
@@ -42,6 +41,11 @@
     @can('manage_database_backup')
         <li class="nav-item">
             {!! link_to_route('database_backups.index', __('database_backup.list'), [], ['class' => 'nav-link'.(Request::segment(1) == 'database_backups' ? ' active' : '')]) !!}
+        </li>
+    @endcan
+    @can('manage_file_backup')
+        <li class="nav-item">
+            {!! link_to_route('file_backups.index', __('file_backup.list'), [], ['class' => 'nav-link'.(Request::segment(1) == 'file_backups' ? ' active' : '')]) !!}
         </li>
     @endcan
     <li class="nav-item">
