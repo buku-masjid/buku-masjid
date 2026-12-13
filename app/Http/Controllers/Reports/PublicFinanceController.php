@@ -82,6 +82,7 @@ class PublicFinanceController extends FinanceController
 
         $reportPeriode = $book->report_periode_code;
         $showBudgetSummary = $this->determineBudgetSummaryVisibility($request, $book);
+        $isTransactionFilesVisible = Setting::for($book)->get('transaction_files_visibility_code') == Book::REPORT_VISIBILITY_PUBLIC;
         $selectedBook = $book;
         $books = Book::where('status_id', Book::STATUS_ACTIVE)
             ->where('report_visibility_code', Book::REPORT_VISIBILITY_PUBLIC)
@@ -90,7 +91,7 @@ class PublicFinanceController extends FinanceController
         return view('public_reports.finance.'.$reportPeriode.'.summary', compact(
             'startDate', 'endDate', 'groupedTransactions', 'incomeCategories', 'selectedBook', 'books', 'spendingCategories',
             'lastBankAccountBalanceOfTheMonth', 'lastMonthDate', 'lastMonthBalance', 'currentMonthEndDate', 'reportPeriode',
-            'showBudgetSummary', 'currentMonthIncome', 'currentMonthSpending', 'currentMonthBalance'
+            'showBudgetSummary', 'currentMonthIncome', 'currentMonthSpending', 'currentMonthBalance', 'isTransactionFilesVisible'
         ));
     }
 

@@ -4,7 +4,7 @@
 
 @section('content-report')
 @if ($showBudgetSummary)
-    @include('reports.finance._internal_periode_summary')
+    @include('public_reports.finance._public_periode_summary')
 @endif
 
 <div class="card table-responsive">

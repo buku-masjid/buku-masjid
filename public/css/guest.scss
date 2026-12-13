@@ -205,6 +205,29 @@ $pattern-w: 500px;
       }
 }
 
+/* ACCORDION ------- */
+.accordion-header.week-header-open {
+    background-color: #f0faf5;
+    border-radius: 12px 12px 0 0;
+}
+
+.accordion-header.week-header-open .accordion-button {
+    background-color: transparent;
+    box-shadow: none;
+}
+
+/* Expanded period header: soft brand tint with rounded top corners */
+    .accordion-header.period-header-open {
+        /* background-color: #f0faf5; */
+        border-radius: 12px 12px 0 0;
+    }
+
+    /* Let the header tint show through; drop default accordion active styling */
+    .accordion-header.period-header-open .accordion-button {
+        background-color: transparent;
+        box-shadow: none;
+    }
+
 @media only screen and (min-width: 990px) {
   .single-timeline-area {
     padding-left: 180px;
