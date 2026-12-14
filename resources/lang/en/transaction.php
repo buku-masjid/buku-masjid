@@ -25,6 +25,7 @@ return [
     'end_balance' => 'End Balance',
     'current_balance' => 'Current Balance',
     'balance' => 'Balance',
+    'surplus_deficit' => 'Surplus/Deficit',
     'no_category' => 'No Category',
     'no_book' => 'No Book',
 

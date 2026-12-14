@@ -13,8 +13,6 @@ class BalanceInMonths extends Component
     public $isLoading = true;
     public $isForPrint = false;
     public $book;
-    public $year;
-    public $selectedMonth;
     public $startDate;
     public $endDate;
     public $startingBalance;
@@ -43,29 +41,55 @@ class BalanceInMonths extends Component
         if (Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
         }
-        $transactionSummaryInMonths = $this->getYearlyTransactionSummary($this->startDate->format('Y-m-d'), $this->endDate->format('Y-m-d'), $this->book->id);
-        $months = collect(get_months());
-        if ($this->selectedMonth != '00') {
-            $months = $months->filter(function ($monthName, $monthNumber) {
-                return $monthNumber == $this->selectedMonth;
-            });
-        }
-        $balanceInMonthsSummary = $months->map(function ($monthName, $monthNumber) use ($transactionSummaryInMonths) {
-            $transactionSummary = ['month_name' => $monthName, 'spending' => 0, 'income' => 0, 'balance' => 0];
-            if (isset($transactionSummaryInMonths[$monthNumber])) {
-                $transactionSummary['spending'] = $transactionSummaryInMonths[$monthNumber]->spending;
-                $transactionSummary['income'] = $transactionSummaryInMonths[$monthNumber]->income;
-                $transactionSummary['balance'] = $transactionSummaryInMonths[$monthNumber]->balance;
+
+        $transactionSummaryInMonths = $this->getMonthlyTransactionSummary(
+            $this->startDate->format('Y-m-d'),
+            $this->endDate->format('Y-m-d'),
+            $this->book->id
+        );
+        $monthNames = collect(get_months());
+        $spansMultipleYears = $this->startDate->format('Y') != $this->endDate->format('Y');
+
+        $summary = collect();
+        $cursor = Carbon::parse($this->startDate)->startOfMonth();
+        $lastMonth = Carbon::parse($this->endDate)->startOfMonth();
+
+        while ($cursor->lte($lastMonth)) {
+            $yearMonth = $cursor->format('Y-m');
+            $monthName = $monthNames->get($cursor->format('m'));
+            if ($spansMultipleYears) {
+                $monthName .= ' '.$cursor->format('Y');
             }
 
-            return $transactionSummary;
-        });
-        Cache::put($cacheKey, $balanceInMonthsSummary, $duration);
+            $monthStart = $cursor->copy()->startOfMonth();
+            $monthEnd = $cursor->copy()->endOfMonth();
+            $rangeStart = Carbon::parse($this->startDate);
+            $rangeEnd = Carbon::parse($this->endDate);
 
-        return $balanceInMonthsSummary;
+            $row = [
+                'month_name' => $monthName,
+                'start_date' => ($monthStart->lt($rangeStart) ? $rangeStart : $monthStart)->format('Y-m-d'),
+                'end_date' => ($monthEnd->gt($rangeEnd) ? $rangeEnd : $monthEnd)->format('Y-m-d'),
+                'spending' => 0,
+                'income' => 0,
+                'balance' => 0,
+            ];
+            if (isset($transactionSummaryInMonths[$yearMonth])) {
+                $row['spending'] = $transactionSummaryInMonths[$yearMonth]->spending;
+                $row['income'] = $transactionSummaryInMonths[$yearMonth]->income;
+                $row['balance'] = $transactionSummaryInMonths[$yearMonth]->balance;
+            }
+
+            $summary->put($yearMonth, $row);
+            $cursor->addMonth();
+        }
+
+        Cache::put($cacheKey, $summary, $duration);
+
+        return $summary;
     }
 
-    private function getYearlyTransactionSummary($startDate, $endDate, $bookId)
+    private function getMonthlyTransactionSummary($startDate, $endDate, $bookId)
     {
         $rawQuery = 'MONTH(date) as month';
         $rawQuery .= ', YEAR(date) as year';
@@ -85,7 +109,7 @@ class BalanceInMonths extends Component
 
         $reports = [];
         foreach ($reportsData as $report) {
-            $key = str_pad($report->month, 2, '0', STR_PAD_LEFT);
+            $key = $report->year.'-'.str_pad($report->month, 2, '0', STR_PAD_LEFT);
             $reports[$key] = $report;
             $reports[$key]->balance = $report->income - $report->spending;
         }

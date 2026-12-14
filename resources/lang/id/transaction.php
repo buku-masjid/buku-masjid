@@ -25,6 +25,7 @@ return [
     'end_balance' => 'Saldo Akhir',
     'current_balance' => 'Saldo Saat Ini',
     'balance' => 'Saldo',
+    'surplus_deficit' => 'Surplus/Defisit',
     'no_category' => 'Tanpa Kategori',
     'no_book' => 'Tanpa Book',
 

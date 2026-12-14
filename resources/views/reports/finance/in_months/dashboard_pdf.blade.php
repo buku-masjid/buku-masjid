@@ -2,11 +2,7 @@
 
 @section('title')
     {{ __('dashboard.dashboard') }}
-    @if ($month != '00')
-        {{ $months[$month] }} {{ $year }}
-    @else
-        {{ __('time.year') }} {{ $year }}
-    @endif
+    {{ get_date_range_text($startDate->format('Y-m-d'), $endDate->format('Y-m-d')) }}
 @endsection
 
 @section('content')
