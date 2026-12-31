@@ -8,13 +8,14 @@ use App\Http\Requests\Transactions\UpdateRequest;
 use App\Http\Resources\Transaction as TransactionResource;
 use App\Http\Resources\TransactionCollection;
 use App\Transaction;
+use Illuminate\Http\JsonResponse;
 
 class TransactionsController extends Controller
 {
     /**
      * Return a listing of the transaction.
      *
-     * @return \App\Http\Resources\TransactionCollection
+     * @return TransactionCollection
      */
     public function index()
     {
@@ -31,7 +32,7 @@ class TransactionsController extends Controller
     /**
      * Store a newly created transaction in storage.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function store(CreateRequest $transactionCreateForm)
     {
@@ -64,7 +65,7 @@ class TransactionsController extends Controller
     /**
      * Update the specified transaction in storage.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function update(UpdateRequest $transactionUpdateForm, Transaction $transaction)
     {
@@ -79,7 +80,7 @@ class TransactionsController extends Controller
     /**
      * Remove the specified transaction from storage.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function destroy(Transaction $transaction)
     {

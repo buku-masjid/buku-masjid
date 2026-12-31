@@ -4,10 +4,11 @@ namespace App\Auth;
 
 use Illuminate\Auth\TokenGuard;
 use Illuminate\Http\Request;
+use Illuminate\Support\Traits\Macroable;
 
 class ApiTokenGuard extends TokenGuard
 {
-    use \Illuminate\Support\Traits\Macroable;
+    use Macroable;
 
     private $token = null;
 

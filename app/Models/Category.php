@@ -7,6 +7,8 @@ use App\Traits\Models\ForActiveBook;
 use App\Transaction;
 use App\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
@@ -31,7 +33,7 @@ class Category extends Model
     /**
      * Category belongs to user creator relation.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function creator()
     {
@@ -41,7 +43,7 @@ class Category extends Model
     /**
      * Category has many transactions relation.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function transactions()
     {

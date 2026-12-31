@@ -57,7 +57,7 @@ class FileBackupController extends Controller
         $publicFiles = Storage::disk('local')->allFiles(self::PUBLIC_PATH);
         $fileChecksums = [];
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($tempZip, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
             foreach ($publicFiles as $file) {
                 $relativePath = str_replace(self::PUBLIC_PATH.'/', '', $file);
@@ -143,7 +143,7 @@ class FileBackupController extends Controller
 
     private function extractToPublic(string $tempZip): bool
     {
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($tempZip) !== true) {
             return false;
         }
@@ -189,7 +189,7 @@ class FileBackupController extends Controller
     private function validateBackupChecksum(string $zipPath): array
     {
         try {
-            $zip = new ZipArchive();
+            $zip = new ZipArchive;
             if ($zip->open($zipPath) !== true) {
                 return ['valid' => false, 'checksum' => ''];
             }
@@ -208,7 +208,7 @@ class FileBackupController extends Controller
                 return ['valid' => false, 'checksum' => ''];
             }
 
-            $zip = new ZipArchive();
+            $zip = new ZipArchive;
             if ($zip->open($zipPath) !== true) {
                 return ['valid' => false, 'checksum' => ''];
             }

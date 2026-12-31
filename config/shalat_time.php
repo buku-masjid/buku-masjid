@@ -1,5 +1,7 @@
 <?php
 
+use App\Services\ShalatTimes\MyQuranShalatTimeService;
+
 return [
     'default_provider' => env('SHALAT_TIME_PROVIDER', 'myquran_api'),
 
@@ -20,7 +22,7 @@ return [
             'website_url' => 'https://api.myquran.com',
             'api_base_url' => 'https://api.myquran.com/v2',
             'city_name' => env('MYQURAN_CITY_NAME'),
-            'service_class' => \App\Services\ShalatTimes\MyQuranShalatTimeService::class,
+            'service_class' => MyQuranShalatTimeService::class,
         ],
     ],
 ];

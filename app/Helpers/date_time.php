@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Book;
 use Carbon\Carbon;
 
 /**
@@ -87,9 +88,9 @@ function month_id($monthNumber)
 
 function get_date_range_per_week(string $startDate, string $endDate, string $startDay = 'monday'): array
 {
-    $periode = new \DatePeriod(
+    $periode = new DatePeriod(
         $startDate = Carbon::parse($startDate),
-        new \DateInterval('P1D'),
+        new DateInterval('P1D'),
         Carbon::parse($endDate)->addDay()
     );
 
@@ -177,7 +178,7 @@ function parse_date_input($value): ?Carbon
 
     try {
         $date = Carbon::createFromFormat('!Y-m-d', $value);
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         return null;
     }
 
@@ -196,7 +197,7 @@ function parse_date_input($value): ?Carbon
  * last transaction is already older than a year still renders its default
  * report page.
  *
- * @param  \App\Models\Book  $book
+ * @param  Book  $book
  * @return array{0: Carbon, 1: Carbon} [minAllowedStart, maxAllowedEnd]
  */
 function get_report_date_bounds($book): array

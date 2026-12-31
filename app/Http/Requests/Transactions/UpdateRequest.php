@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Transactions;
 
+use App\Models\Category;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateRequest extends FormRequest
@@ -38,7 +39,7 @@ class UpdateRequest extends FormRequest
     /**
      * Update transaction in database.
      *
-     * @return \App\Models\Category
+     * @return Category
      */
     public function save()
     {

@@ -36,7 +36,7 @@ class CreateRequest extends FormRequest
     /**
      * Save category to the database.
      *
-     * @return \App\Models\Category
+     * @return Category
      */
     public function save()
     {

@@ -7,13 +7,15 @@ use App\Http\Resources\File as FileResource;
 use App\Jobs\Files\OptimizeImage;
 use App\Models\File;
 use App\Transaction;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class FileController extends Controller
 {
     /**
      * List the attachments of the given transaction.
      *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+     * @return AnonymousResourceCollection
      */
     public function index(Transaction $transaction)
     {
@@ -25,7 +27,7 @@ class FileController extends Controller
     /**
      * Attach uploaded files to an existing transaction.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function store(Transaction $transaction)
     {
@@ -61,7 +63,7 @@ class FileController extends Controller
     /**
      * Update an attachment's title/description.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function update(Transaction $transaction, File $file)
     {
@@ -88,7 +90,7 @@ class FileController extends Controller
     /**
      * Remove an attachment from this transaction.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function destroy(Transaction $transaction, File $file)
     {
