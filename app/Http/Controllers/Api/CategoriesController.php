@@ -7,13 +7,14 @@ use App\Http\Requests\Categories\CreateRequest;
 use App\Http\Requests\Categories\DeleteRequest;
 use App\Http\Requests\Categories\UpdateRequest;
 use App\Models\Category;
+use Illuminate\Http\Response;
 
 class CategoriesController extends Controller
 {
     /**
      * Get a listing of the category.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -25,7 +26,7 @@ class CategoriesController extends Controller
     /**
      * Store a newly created category in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(CreateRequest $categoryCreateForm)
     {
@@ -40,7 +41,7 @@ class CategoriesController extends Controller
     /**
      * Update the specified category in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(UpdateRequest $categoryUpdateForm, Category $category)
     {
@@ -55,7 +56,7 @@ class CategoriesController extends Controller
     /**
      * Remove the specified category from storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(DeleteRequest $categoryDeleteForm, Category $category)
     {

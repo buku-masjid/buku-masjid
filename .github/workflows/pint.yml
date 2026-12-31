@@ -23,5 +23,5 @@ jobs:
           testMode: true
           verboseMode: true
           configPath: ./pint.json
-          pintVersion: 1.8.0
+          pintVersion: 1.33.0
           useComposer: true

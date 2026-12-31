@@ -7,6 +7,7 @@ use App\Models\Book;
 use App\Providers\AppServiceProvider;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Passport\Passport;
 use Mockery;
 use Tests\TestCase;
 
@@ -266,7 +267,7 @@ class ApiTokenAuthTest extends TestCase
     /** @test */
     public function the_passport_package_is_not_installed()
     {
-        $this->assertFalse(class_exists(\Laravel\Passport\Passport::class));
+        $this->assertFalse(class_exists(Passport::class));
     }
 
     /** @test */

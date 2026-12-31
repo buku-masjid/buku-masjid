@@ -39,7 +39,7 @@ class UpdateRequest extends FormRequest
     /**
      * Update category in database.
      *
-     * @return \App\Models\Category
+     * @return Category
      */
     public function save()
     {

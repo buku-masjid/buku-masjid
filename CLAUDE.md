@@ -27,7 +27,7 @@ This document contains essential information for understanding the architecture,
 | Reactive UI | Livewire `2.x` |
 | API Auth | `users.api_token` via `App\Auth\ApiTokenGuard` (plain token) |
 | Testing | PHPUnit `10.x`, Laravel BrowserKit Testing |
-| Code Style | Laravel Pint (Laravel preset) |
+| Code Style | Laravel Pint (Laravel preset), installed separately (see [Code Quality](#code-quality)) |
 | Package Manager | npm (see `.nvmrc` for Node version; use Node 20) |
 
 ---
@@ -91,10 +91,19 @@ vendor/bin/phpunit --filter TestName  # Run specific test
 
 ### Code Quality
 
+Pint is not a project dependency, so there is no `vendor/bin/pint`. CI installs the version pinned as `pintVersion` in `.github/workflows/pint.yml` (currently `1.33.0`). That version needs **PHP 8.3 or later**, even though the project itself supports PHP 8.1. Install the same version globally, running Composer with PHP 8.3+:
+
 ```bash
-vendor/bin/pint          # Fix code style issues
-vendor/bin/pint --test   # Check code style without fixing (used in CI)
+composer global require laravel/pint:1.33.0
+export PATH="$(composer global config bin-dir --absolute --quiet):$PATH"
+
+pint --config ./pint.json          # Fix code style issues
+pint --config ./pint.json --test   # Check code style without fixing (used in CI)
 ```
+
+If your default `php` is older than 8.3, call a newer binary explicitly for both steps: `/path/to/php8.3 "$(which composer)" global require laravel/pint:1.33.0`, then, after the `export PATH` line above, `/path/to/php8.3 "$(which pint)" --config ./pint.json`.
+
+When changing `pintVersion`, update the version and minimum PHP in this section, and choose a version without security advisories; recent Composer versions, including the one CI uses, refuse to install affected versions.
 
 ---
 
@@ -433,7 +442,7 @@ Generated assets (`public/build`, `public/js`, `public/css`) are committed, so d
 ## 10. Coding Guidelines & Best Practices
 
 ### 1. Code Style (Pint)
-Run `vendor/bin/pint` before committing. CI will reject PRs that fail Pint checks. Config is in [pint.json](file:///c:/xampp/htdocs/buku-masjid/pint.json) (Laravel preset with minor overrides).
+Run `pint --config ./pint.json` before committing (see [Code Quality](#code-quality) for installing the pinned version). CI will reject PRs that fail Pint checks. Config is in [pint.json](file:///c:/xampp/htdocs/buku-masjid/pint.json) (Laravel preset with minor overrides).
 
 ### 2. Polymorphic Morph Map
 When referencing models in polymorphic relationships, **always use the morph map alias** defined in `AppServiceProvider`, not the full class name:

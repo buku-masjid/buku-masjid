@@ -271,7 +271,7 @@ class TransactionEntryTest extends TestCase
     {
         $month = '01';
         $year = '2017';
-        $this->app->instance(DiskUsageService::class, new FakeDiskUsageService());
+        $this->app->instance(DiskUsageService::class, new FakeDiskUsageService);
 
         $this->loginAsUser();
         $book = factory(Book::class)->create();

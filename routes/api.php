@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\BankAccountController;
+use App\Http\Controllers\Api\BookController;
+use App\Http\Controllers\Api\MasjidProfileController;
+use App\Http\Controllers\Api\PublicShalatTimeController;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -13,7 +18,7 @@
 
 // Public Routes
 Route::get('schedules', 'Api\PublicScheduleController@index')->name('api.schedules.index');
-Route::get('masjid_profile', [App\Http\Controllers\Api\MasjidProfileController::class, 'show'])->name('api.masjid_profile.show');
+Route::get('masjid_profile', [MasjidProfileController::class, 'show'])->name('api.masjid_profile.show');
 
 // Authentication Routes...
 Route::post('login', 'Api\Auth\LoginController@login')->name('api.login');
@@ -57,21 +62,21 @@ Route::group(['middleware' => ['auth', 'web'], 'as' => 'api.'], function () {
     /*
      * Masjid Profile Endpoints
      */
-    Route::post('masjid_profile/upload_logo', [App\Http\Controllers\Api\MasjidProfileController::class, 'updateLogo'])->name('masjid_profile.upload_logo');
-    Route::post('masjid_profile/upload_photo', [App\Http\Controllers\Api\MasjidProfileController::class, 'updatePhoto'])->name('masjid_profile.upload_photo');
+    Route::post('masjid_profile/upload_logo', [MasjidProfileController::class, 'updateLogo'])->name('masjid_profile.upload_logo');
+    Route::post('masjid_profile/upload_photo', [MasjidProfileController::class, 'updatePhoto'])->name('masjid_profile.upload_photo');
 
     /*
      * Upload QRIS for Bank Account Endpoint
      */
-    Route::post('bank_account/{bank_account}/qris_image', [App\Http\Controllers\Api\BankAccountController::class, 'updateQrisImage'])->name('bank_account.qris_image');
+    Route::post('bank_account/{bank_account}/qris_image', [BankAccountController::class, 'updateQrisImage'])->name('bank_account.qris_image');
 
-    Route::post('books/{book}/upload_poster_image', [App\Http\Controllers\Api\BookController::class, 'updatePosterImage'])->name('books.upload_poster_image');
-    Route::post('books/{book}/upload_thumbnail_image', [App\Http\Controllers\Api\BookController::class, 'updateThumbnailImage'])->name('books.upload_thumbnail_image');
+    Route::post('books/{book}/upload_poster_image', [BookController::class, 'updatePosterImage'])->name('books.upload_poster_image');
+    Route::post('books/{book}/upload_thumbnail_image', [BookController::class, 'updateThumbnailImage'])->name('books.upload_thumbnail_image');
 });
 
 if (config('features.shalat_time.is_active')) {
     Route::group(['as' => 'api.'], function () {
-        Route::get('shalat_time', [App\Http\Controllers\Api\PublicShalatTimeController::class, 'show'])
+        Route::get('shalat_time', [PublicShalatTimeController::class, 'show'])
             ->name('public_shalat_time.show');
     });
 }

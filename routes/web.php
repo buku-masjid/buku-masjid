@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\FridayLecturingController;
+use App\Http\Controllers\LecturingController;
+use App\Http\Controllers\MasjidProfileController;
+use App\Http\Controllers\UserController;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -131,16 +136,16 @@ Route::group(['middleware' => 'auth'], function () {
      * Lecturings Routes
      */
     if (config('features.lecturings.is_active')) {
-        Route::resource('friday_lecturings', App\Http\Controllers\FridayLecturingController::class)
+        Route::resource('friday_lecturings', FridayLecturingController::class)
             ->parameters(['friday_lecturings' => 'lecturing'])
             ->only(['create', 'store', 'show', 'edit', 'update']);
-        Route::resource('lecturings', App\Http\Controllers\LecturingController::class);
+        Route::resource('lecturings', LecturingController::class);
     }
 
-    Route::get('masjid_profile', [App\Http\Controllers\MasjidProfileController::class, 'show'])->name('masjid_profile.show');
-    Route::get('masjid_profile/edit', [App\Http\Controllers\MasjidProfileController::class, 'edit'])->name('masjid_profile.edit');
-    Route::patch('masjid_profile', [App\Http\Controllers\MasjidProfileController::class, 'update'])->name('masjid_profile.update');
-    Route::patch('masjid_profile/coordinates/update', [App\Http\Controllers\MasjidProfileController::class, 'coordinatesUpdate'])
+    Route::get('masjid_profile', [MasjidProfileController::class, 'show'])->name('masjid_profile.show');
+    Route::get('masjid_profile/edit', [MasjidProfileController::class, 'edit'])->name('masjid_profile.edit');
+    Route::patch('masjid_profile', [MasjidProfileController::class, 'update'])->name('masjid_profile.update');
+    Route::patch('masjid_profile/coordinates/update', [MasjidProfileController::class, 'coordinatesUpdate'])
         ->name('masjid_profile.coordinates.update');
 
     /*
@@ -162,5 +167,5 @@ Route::group(['middleware' => 'auth'], function () {
     /*
      * Users Routes
      */
-    Route::resource('users', App\Http\Controllers\UserController::class);
+    Route::resource('users', UserController::class);
 });

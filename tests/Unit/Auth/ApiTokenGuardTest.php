@@ -3,6 +3,7 @@
 namespace Tests\Unit\Auth;
 
 use App\Auth\ApiTokenGuard;
+use App\User;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Http\Request;
 use Mockery;
@@ -38,7 +39,7 @@ class ApiTokenGuardTest extends TestCase
         $provider->shouldReceive('retrieveByCredentials')
             ->once()
             ->with(['api_token' => 'a-valid-token'])
-            ->andReturn(new \App\User(['api_token' => 'a-valid-token']));
+            ->andReturn(new User(['api_token' => 'a-valid-token']));
 
         $guard = new ApiTokenGuard($provider, Request::create('/', 'GET'));
 
@@ -51,7 +52,7 @@ class ApiTokenGuardTest extends TestCase
         $provider = Mockery::mock(UserProvider::class);
         $provider->shouldReceive('retrieveByCredentials')
             ->once()
-            ->andReturn(new \App\User(['api_token' => 'AbCdEfGhIjKlMnOpQrStUvWx']));
+            ->andReturn(new User(['api_token' => 'AbCdEfGhIjKlMnOpQrStUvWx']));
 
         $request = Request::create('/api/user', 'GET', ['api_token' => 'abcdefghijklmnopqrstuvwx']);
         $guard = new ApiTokenGuard($provider, $request);
@@ -65,7 +66,7 @@ class ApiTokenGuardTest extends TestCase
         $provider = Mockery::mock(UserProvider::class);
         $provider->shouldReceive('retrieveByCredentials')
             ->once()
-            ->andReturn(new \App\User(['api_token' => 'abcdefghijklmnopqrstuvwx']));
+            ->andReturn(new User(['api_token' => 'abcdefghijklmnopqrstuvwx']));
 
         $request = Request::create('/api/user', 'GET', ['api_token' => 'abcdefghijklmnopqrstuvwx ']);
         $guard = new ApiTokenGuard($provider, $request);
@@ -79,7 +80,7 @@ class ApiTokenGuardTest extends TestCase
         $provider = Mockery::mock(UserProvider::class);
         $provider->shouldReceive('retrieveByCredentials')
             ->once()
-            ->andReturn(new \App\User(['api_token' => 'AbCdEfGhIjKlMnOpQrStUvWx']));
+            ->andReturn(new User(['api_token' => 'AbCdEfGhIjKlMnOpQrStUvWx']));
 
         $guard = new ApiTokenGuard($provider, Request::create('/', 'GET'));
 
@@ -89,7 +90,7 @@ class ApiTokenGuardTest extends TestCase
     /** @test */
     public function user_returns_the_user_that_was_set_on_the_guard()
     {
-        $user = new \App\User(['api_token' => 'abcdefghijklmnopqrstuvwx']);
+        $user = new User(['api_token' => 'abcdefghijklmnopqrstuvwx']);
 
         $provider = Mockery::mock(UserProvider::class);
         $provider->shouldNotReceive('retrieveByCredentials');
@@ -108,7 +109,7 @@ class ApiTokenGuardTest extends TestCase
         $provider->shouldReceive('retrieveByCredentials')
             ->once()
             ->with(['api_token' => hash('sha256', 'a-valid-token')])
-            ->andReturn(new \App\User(['api_token' => hash('sha256', 'a-valid-token')]));
+            ->andReturn(new User(['api_token' => hash('sha256', 'a-valid-token')]));
 
         $request = Request::create('/', 'GET');
         $guard = new ApiTokenGuard($provider, $request, 'api_token', 'api_token', true);

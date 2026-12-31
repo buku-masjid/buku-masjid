@@ -5,13 +5,14 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\User;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
     /**
      * Show a profile user.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function show()
     {
@@ -23,7 +24,7 @@ class ProfileController extends Controller
     /**
      * Edit a profile user.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function edit()
     {
@@ -35,7 +36,7 @@ class ProfileController extends Controller
     /**
      * Update a profile user.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function update(Request $request)
     {
