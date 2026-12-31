@@ -18,7 +18,7 @@
                 {{ link_to_route('transactions.create', __('transaction.add_income'), ['action' => 'add-income', 'month' => $month, 'year' => $year], ['class' => 'btn btn-success mr-2']) }}
                 {{ link_to_route('transactions.create', __('transaction.add_spending'), ['action' => 'add-spending', 'month' => $month, 'year' => $year], ['class' => 'btn btn-danger']) }}
             @endcan
-        </div>
+        @endcan
     </div>
 </div>
 <div class="py-3">
@@ -189,6 +189,5 @@
             @enddesktop
         </div>
     </div>
-</div>
 </div>
 @endsection
