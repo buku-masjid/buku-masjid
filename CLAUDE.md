@@ -27,7 +27,7 @@ This document contains essential information for understanding the architecture,
 | Reactive UI | Livewire `2.x` |
 | API Auth | `users.api_token` via `App\Auth\ApiTokenGuard` (plain token) |
 | Testing | PHPUnit `10.x`, Laravel BrowserKit Testing |
-| Code Style | Laravel Pint `1.33.0` (Laravel preset), installed separately from the project |
+| Code Style | Laravel Pint (Laravel preset), installed separately (see [Code Quality](#code-quality)) |
 | Package Manager | npm (see `.nvmrc` for Node version; use Node 20) |
 
 ---
@@ -101,9 +101,9 @@ pint --config ./pint.json          # Fix code style issues
 pint --config ./pint.json --test   # Check code style without fixing (used in CI)
 ```
 
-If your default `php` is older than 8.3, call a newer binary explicitly for both steps: `/path/to/php8.3 "$(which composer)" global require laravel/pint:1.33.0`, then `/path/to/php8.3 "$(which pint)" --config ./pint.json`.
+If your default `php` is older than 8.3, call a newer binary explicitly for both steps: `/path/to/php8.3 "$(which composer)" global require laravel/pint:1.33.0`, then, after the `export PATH` line above, `/path/to/php8.3 "$(which pint)" --config ./pint.json`.
 
-When changing `pintVersion`, update this section and choose a version without security advisories; recent Composer versions, including the one CI uses, refuse to install affected versions.
+When changing `pintVersion`, update the version and minimum PHP in this section, and choose a version without security advisories; recent Composer versions, including the one CI uses, refuse to install affected versions.
 
 ---
 
